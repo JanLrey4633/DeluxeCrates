@@ -43,7 +43,7 @@ public final class DeluxeCrates extends JavaPlugin implements Listener, TabCompl
         cratesDir = new File(getDataFolder(), "crates"); cratesDir.mkdirs();
         locationsFile = new File(getDataFolder(), "locations.yml");
         loadLocations(); loadCrates(); getServer().getPluginManager().registerEvents(this, this);
-        PluginCommand cmd = getCommand("deluxecrates"); if (cmd != null) { cmd.setExecutor(this); cmd.setTabCompleter(this); }
+        PluginCommand cmd = getCommand("dc"); if (cmd != null) { cmd.setExecutor(this); cmd.setTabCompleter(this); }
         getLogger().info("DeluxeCrates aktiviert: " + crates.size() + " Kisten geladen.");
     }
     @Override public void onDisable() { saveLocations(); }
