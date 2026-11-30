@@ -124,7 +124,7 @@ public final class DeluxeCrates extends JavaPlugin implements Listener, TabCompl
         String body=getConfig().getString("discord.message","Spieler: {player} | Kiste: {crate} | Gewinn: {prize}")
                 .replace("{player}",p.getName()).replace("{crate}",crate).replace("{prize}",prize)
                 .replace("{time}",dt[0]).replace("{date}",dt[1]);
-        String json="{\\"username\\":\\""+escape(getConfig().getString("discord.username","DELUXECLANS"))+"\\",\\"content\\":\\""+escape(body)+"\\"}";
+        String json="{\"username\":\""+escape(getConfig().getString("discord.username","DELUXECLANS"))+"\",\"content\":\""+escape(body)+"\"}";
         Bukkit.getScheduler().runTaskAsynchronously(this,()->{
             try{
                 HttpRequest req=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(10))
