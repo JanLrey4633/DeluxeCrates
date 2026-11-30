@@ -5,10 +5,10 @@ api-version: '1.21'
 author: SAMU_MRR
 description: Custom crate system with CrazyCrates importer and Discord webhook.
 commands:
-  deluxecrates:
+  dc:
     description: DeluxeCrates administration
     usage: /dc help
-    aliases: [dc, deluxecrate]
+    aliases: [deluxecrates, deluxecrate]
     permission: deluxecrates.admin
 permissions:
   deluxecrates.admin:
