@@ -83,23 +83,21 @@ public final class DeluxeCrates extends JavaPlugin implements Listener, TabCompl
     private void openCrate(Player p,String id){YamlConfiguration y=crates.get(id);if(y==null)return;int need=Math.max(1,y.getInt("required-keys",1));if(!hasKey(p,id,need)){msg(p,"<red>Du brauchst "+need+" Schlüssel für diese Kiste.");return;}List<Prize> list=prizes(y);if(list.isEmpty()){msg(p,"<red>Diese Kiste enthält noch keine Preise.");return;}double total=list.stream().mapToDouble(x->Math.max(0,x.weight)).sum();if(total<=0){msg(p,"<red>Die Preisgewichte sind ungültig.");return;}double roll=ThreadLocalRandom.current().nextDouble(total);Prize chosen=list.get(list.size()-1);for(Prize pr:list){roll-=Math.max(0,pr.weight);if(roll<=0){chosen=pr;break;}}takeKey(p,id,need);startRoulette(p,id,y,list,chosen);}
 
     private void startRoulette(Player p,String id,YamlConfiguration y,List<Prize> prizes,Prize chosen){
-        Inventory inv=Bukkit.createInventory(null,27,Component.text("Kisten-Roulette"));
+        String crateTitle=plain(y.getString("display-name",id));
+        Inventory inv=Bukkit.createInventory(null,27,Component.text(crateTitle));
         ItemStack filler=item(Material.GRAY_STAINED_GLASS_PANE," ",List.of());
         for(int i=0;i<27;i++)inv.setItem(i,filler);
-        inv.setItem(4,item(Material.YELLOW_STAINED_GLASS_PANE,"<yellow>▼ GEWINN ▼",List.of()));
-        inv.setItem(22,item(Material.YELLOW_STAINED_GLASS_PANE,"<yellow>▲ GEWINN ▲",List.of()));
         p.openInventory(inv);views.put(p.getUniqueId(),"roulette");
         final int[] ticks={0};final int[] taskId={-1};
         taskId[0]=Bukkit.getScheduler().runTaskTimer(this,()->{
             if(!p.isOnline()){Bukkit.getScheduler().cancelTask(taskId[0]);return;}
-            if(ticks[0]<40){
-                for(int slot=10;slot<=16;slot++)inv.setItem(slot,prizes.get(ThreadLocalRandom.current().nextInt(prizes.size())).display.clone());
+            if(ticks[0]<100){ // 100 cycles, every 2 ticks = at least 10 seconds
+                for(int slot=9;slot<=17;slot++)inv.setItem(slot,prizes.get(ThreadLocalRandom.current().nextInt(prizes.size())).display.clone());
                 ticks[0]++;
             }else{
                 Bukkit.getScheduler().cancelTask(taskId[0]);
+                for(int slot=9;slot<=17;slot++)inv.setItem(slot,prizes.get(ThreadLocalRandom.current().nextInt(prizes.size())).display.clone());
                 inv.setItem(13,chosen.display.clone());
-                inv.setItem(4,item(Material.YELLOW_STAINED_GLASS_PANE,"<gold>▼ GEWINN ▼",List.of()));
-                inv.setItem(22,item(Material.YELLOW_STAINED_GLASS_PANE,"<gold>▲ GEWINN ▲",List.of()));
                 Bukkit.getScheduler().runTaskLater(this,()->{
                     if(!p.isOnline())return;
                     givePrize(p,id,chosen,y);
